@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zuurdesem Bakplanner</title>
+  <meta name="theme-color" content="#2C241E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DesemPlanner" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🌾</span>
+      <h1>Zuurdesem Planner</h1>
+    </div>
+    <select id="presetSelect" aria-label="Kies recept preset">
+      <option value="">Recept kiezen...</option>
+    </select>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: DEEG CALCULATOR -->
+    <section id="tab-dough" class="tab-panel active">
+      <div class="card">
+        <h2>Doelgewicht &amp; Stuks</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="loavesInput">Aantal stuks</label>
+            <div class="stepper">
+              <button type="button" class="btn-step" data-target="loavesInput" data-delta="-1">−</button>
+              <input type="number" id="loavesInput" min="1" max="20" value="1" />
+              <button type="button" class="btn-step" data-target="loavesInput" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="weightInput">Gewicht per stuk (g)</label>
+            <input type="number" id="weightInput" min="50" max="3000" step="10" value="850" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Meelmix (Totaal = 100%)</h2>
+          <span id="flourPctBadge" class="badge badge-ok">100%</span>
+        </div>
+        <div id="flourList" class="flour-list"></div>
+        <button type="button" id="addFlourBtn" class="btn-secondary">+ Meelsoort toevoegen</button>
+      </div>
+
+      <div class="card">
+        <h2>Hydratatie &amp; Toevoegingen</h2>
+        <div class="slider-field">
+          <div class="slider-header">
+            <label for="hydrationInput">Water (Hydratatie)</label>
+            <span><strong id="hydrationPctVal">74</strong>% (<span id="waterGrams">0</span> g)</span>
+          </div>
+          <input type="range" id="hydrationInput" min="50" max="95" step="1" value="74" />
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-header">
+            <label for="starterInput">Actieve Starter (100% hydr.)</label>
+            <span><strong id="starterPctVal">20</strong>% (<span id="starterGrams">0</span> g)</span>
+          </div>
+          <input type="range" id="starterInput" min="5" max="40" step="1" value="20" />
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-header">
+            <label for="saltInput">Zout</label>
+            <span><strong id="saltPctVal">2.0</strong>% (<span id="saltGrams">0</span> g)</span>
+          </div>
+          <input type="range" id="saltInput" min="1.5" max="3.0" step="0.1" value="2.0" />
+        </div>
+      </div>
+
+      <div class="summary-bar">
+        <div>
+          <span class="summary-label">Totaal meel: <strong id="totalFlourGrams">0 g</strong></span>
+          <span class="summary-label">Totaal deeg: <strong id="totalDoughGrams">0 g</strong></span>
+        </div>
+        <div class="summary-right">
+          <span class="summary-label">Effectieve hydratatie</span>
+          <strong class="highlight" id="effectiveHydration">76.7%</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="savePresetBtn" class="btn-secondary">Opslaan als preset</button>
+        <button type="button" id="goToScheduleBtn" class="btn-primary">Bereken Tijdschema →</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: BAKSCHEMA -->
+    <section id="tab-schedule" class="tab-panel">
+      <div class="card">
+        <h2>Planning &amp; Keukentemperatuur</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="anchorMode">Plannen vanaf</label>
+            <select id="anchorMode">
+              <option value="bake">Bakmoment (terugrekenen)</option>
+              <option value="start">Start nu / voeden</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="anchorTime">Tijdstip</label>
+            <input type="datetime-local" id="anchorTime" />
+          </div>
+        </div>
+
+        <div class="slider-field" style="margin-top: 12px;">
+          <div class="slider-header">
+            <label for="tempInput">Keukentemperatuur</label>
+            <span><strong id="tempVal">21</strong> °C (<span id="bulkHint">Bulkrijs ~4.5 uur</span>)</span>
+          </div>
+          <input type="range" id="tempInput" min="17" max="27" step="0.5" value="21" />
+        </div>
+
+        <div class="field" style="margin-top: 12px;">
+          <label for="coldProofHours">Koude rijs in koelkast (uren)</label>
+          <input type="number" id="coldProofHours" min="0" max="48" step="1" value="14" />
+        </div>
+      </div>
+
+      <div id="activeTimerBanner" class="timer-banner hidden">
+        <div>
+          <strong id="timerLabel">Timer actief</strong>
+          <div id="timerCountdown" class="timer-clock">00:00</div>
+        </div>
+        <button type="button" id="stopTimerBtn" class="btn-small">Stop</button>
+      </div>
+
+      <div id="timelineList" class="timeline"></div>
+
+      <button type="button" id="logThisBakeBtn" class="btn-primary" style="width:100%; margin-top: 12px;">
+        ✓ Baksel opslaan in logboek
+      </button>
+    </section>
+
+    <!-- TAB 3: BAKLOGBOEK -->
+    <section id="tab-log" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Mijn Baklogboek</h2>
+          <button type="button" id="exportLogBtn" class="btn-small">Exporteer JSON</button>
+        </div>
+        <p class="muted">Leg je rijstijden, temperaturen en ovenrijs vast voor volgende baksels.</p>
+      </div>
+      <div id="logList" class="log-list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="tab-dough">
+      <span class="nav-icon">⚖️</span>
+      <span>1. Deeg</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-schedule">
+      <span class="nav-icon">⏱️</span>
+      <span>2. Schema</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-log">
+      <span class="nav-icon">📓</span>
+      <span>3. Logboek</span>
+    </button>
+  </nav>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

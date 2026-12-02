@@ -1,0 +1,66 @@
+[
+  {
+    "id": "dutch-oven-22",
+    "name": "Dutch Oven 22cm (T65 / Spelt / Rogge)",
+    "loaves": 1,
+    "targetWeight": 850,
+    "hydration": 74,
+    "starter": 20,
+    "salt": 2,
+    "flours": [
+      {
+        "name": "Gaia T65",
+        "pct": 75
+      },
+      {
+        "name": "Kollenberg Spelt volkoren",
+        "pct": 20
+      },
+      {
+        "name": "Rogge (Collse Watermolen)",
+        "pct": 5
+      }
+    ],
+    "notes": "Ideaal formaat voor de 22 cm BK Fortalit Dutch oven. Bak 20 min met deksel op 250°C, daarna 22 min zonder deksel op 230°C."
+  },
+  {
+    "id": "country-loaf",
+    "name": "Klassiek Landbrood (80% T65 / 20% Volkoren)",
+    "loaves": 1,
+    "targetWeight": 900,
+    "hydration": 75,
+    "starter": 20,
+    "salt": 2,
+    "flours": [
+      {
+        "name": "Tarwebloem T65",
+        "pct": 80
+      },
+      {
+        "name": "Tarwe volkoren",
+        "pct": 20
+      }
+    ],
+    "notes": "Toegankelijk alledaags zuurdesembrood met open kruim."
+  },
+  {
+    "id": "pizza-desem",
+    "name": "Napoletaanse Desempizza (4 bollen)",
+    "loaves": 4,
+    "targetWeight": 260,
+    "hydration": 66,
+    "starter": 15,
+    "salt": 2.5,
+    "flours": [
+      {
+        "name": "Tipo 00 / T65",
+        "pct": 90
+      },
+      {
+        "name": "Semola Rimacinata",
+        "pct": 10
+      }
+    ],
+    "notes": "Na bulkrijs opbollen en 24-48 uur koud laten rijpen in de koelkast."
+  }
+]
