@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zuurdesem-planner-v1';
+const CACHE_NAME = 'zuurdesem-planner-v3';
 const ASSETS = [
   '/zuurdesem-planner/',
   '/zuurdesem-planner/index.html',

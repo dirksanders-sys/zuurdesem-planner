@@ -1,9 +1,9 @@
-import { calculateDough } from './calculator.js';
+import { calculateDough, getClimateAdvice } from './calculator.js';
 import { buildSchedule, estimateBulkHours } from './scheduler.js';
 import { startCountdown, stopCountdown } from './notifications.js';
 
 const STORAGE_KEYS = {
-  STATE: 'zd_planner_state_v1',
+  STATE: 'zd_planner_state_v3',
   CUSTOM_PRESETS: 'zd_planner_custom_presets_v1',
   LOGS: 'zd_planner_logs_v1'
 };
@@ -21,10 +21,11 @@ let state = {
     { name: 'Rogge (Collse Watermolen)', pct: 5 }
   ],
   temp: 21,
-  coldProofHours: 14
+  humidity: 45,
+  coldProofHours: 14,
+  starterState: 'fridge'
 };
 
-// Elements
 const presetSelect = document.getElementById('presetSelect');
 const loavesInput = document.getElementById('loavesInput');
 const weightInput = document.getElementById('weightInput');
@@ -34,6 +35,10 @@ const hydrationInput = document.getElementById('hydrationInput');
 const starterInput = document.getElementById('starterInput');
 const saltInput = document.getElementById('saltInput');
 
+const tempInputDough = document.getElementById('tempInputDough');
+const humidityInput = document.getElementById('humidityInput');
+
+const starterStateSelect = document.getElementById('starterState');
 const anchorMode = document.getElementById('anchorMode');
 const anchorTime = document.getElementById('anchorTime');
 const tempInput = document.getElementById('tempInput');
@@ -61,7 +66,7 @@ async function initPresets() {
     presets = [];
   }
 
-  presetSelect.innerHTML = '<option value="">Recept kiezen...</option>';
+  presetSelect.innerHTML = '<option value="">RECEPT KIEZEN...</option>';
   presets.forEach((p) => {
     const opt = document.createElement('option');
     opt.value = p.id;
@@ -76,6 +81,9 @@ function renderDoughUI() {
   hydrationInput.value = state.hydration;
   starterInput.value = state.starter;
   saltInput.value = state.salt;
+  tempInputDough.value = state.temp;
+  tempInput.value = state.temp;
+  humidityInput.value = state.humidity;
 
   const calc = calculateDough(state);
 
@@ -86,12 +94,16 @@ function renderDoughUI() {
   document.getElementById('saltPctVal').textContent = Number(state.salt).toFixed(1);
   document.getElementById('saltGrams').textContent = calc.saltGrams;
 
+  document.getElementById('tempValDough').textContent = state.temp;
+  document.getElementById('humidityVal').textContent = state.humidity;
+  document.getElementById('climateAdvice').textContent = getClimateAdvice(state.temp, state.humidity);
+
   document.getElementById('totalFlourGrams').textContent = `${calc.totalFlourGrams} g`;
   document.getElementById('totalDoughGrams').textContent = `${calc.totalDoughGrams} g`;
   document.getElementById('effectiveHydration').textContent = `${calc.effectiveHydration}%`;
 
   flourPctBadge.textContent = `${calc.flourSumPct}%`;
-  flourPctBadge.className = `badge ${Math.abs(calc.flourSumPct - 100) < 0.1 ? 'badge-ok' : 'badge-warn'}`;
+  flourPctBadge.className = `status-pill ${Math.abs(calc.flourSumPct - 100) < 0.1 ? 'pill-ok' : 'pill-warn'}`;
 
   flourList.innerHTML = '';
   state.flours.forEach((flour, idx) => {
@@ -112,22 +124,25 @@ function renderDoughUI() {
 }
 
 function formatDateTimeNL(date) {
-  const days = ['Zo', 'Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za'];
+  const days = ['ZO', 'MA', 'DI', 'WO', 'DO', 'VR', 'ZA'];
   const day = days[date.getDay()];
   const hh = String(date.getHours()).padStart(2, '0');
   const mm = String(date.getMinutes()).padStart(2, '0');
-  return `${day} ${hh}:${mm}`;
+  return `${day} | ${hh}:${mm}`;
 }
 
 function renderSchedule() {
   const temp = Number(tempInput.value) || 21;
   state.temp = temp;
+  tempInputDough.value = temp;
+  document.getElementById('tempValDough').textContent = temp;
   state.coldProofHours = Number(coldProofHours.value) || 14;
+  state.starterState = starterStateSelect.value;
   saveState();
 
   const bulkH = estimateBulkHours(temp);
   document.getElementById('tempVal').textContent = temp;
-  document.getElementById('bulkHint').textContent = `Bulkrijs ~${bulkH} uur`;
+  document.getElementById('bulkHint').textContent = `~${bulkH}u bulk`;
 
   const anchorDate = anchorTime.value ? new Date(anchorTime.value) : new Date();
   const doughSummary = calculateDough(state);
@@ -136,23 +151,25 @@ function renderSchedule() {
     mode: anchorMode.value,
     anchorDate,
     tempCelsius: temp,
+    humidityPct: state.humidity,
     coldProofHours: state.coldProofHours,
+    starterState: state.starterState,
     doughSummary
   });
 
   timelineList.innerHTML = '';
   steps.forEach((step) => {
     const card = document.createElement('div');
-    card.className = 'step-card';
+    card.className = `step-card ${step.tag === 'fridge' ? 'step-fridge' : ''}`;
     card.innerHTML = `
       <div>
         <div class="step-time">${formatDateTimeNL(step.startTime)}</div>
-        <div class="step-title">${step.title}</div>
+        <div class="step-title">${step.stepNum}. ${step.title}</div>
         <p class="step-desc">${step.desc}</p>
       </div>
       ${
         step.timerMin
-          ? `<button type="button" class="btn-small btn-timer" data-label="${step.title}" data-min="${step.timerMin}">🔔 ${step.timerMin}m</button>`
+          ? `<button type="button" class="btn-timer" data-label="${step.title}" data-min="${step.timerMin}">TIMER · ${step.timerMin}M</button>`
           : ''
       }
     `;
@@ -164,7 +181,7 @@ function renderLogs() {
   const logList = document.getElementById('logList');
   const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]');
   if (!logs.length) {
-    logList.innerHTML = '<div class="card"><p class="muted">Nog geen baksels opgeslagen. Klik in het tabblad Schema op "Baksel opslaan in logboek".</p></div>';
+    logList.innerHTML = '<div class="editorial-block"><p style="color:var(--ink-muted);font-size:0.88rem;">Nog geen baksels opgeslagen. Klik in het tabblad Schema op "Baksel opslaan in logboek".</p></div>';
     return;
   }
 
@@ -173,22 +190,21 @@ function renderLogs() {
     const card = document.createElement('div');
     card.className = 'log-card';
     card.innerHTML = `
-      <div class="card-header">
+      <div class="block-title-row">
         <strong>${entry.title}</strong>
         <button type="button" class="btn-remove delete-log" data-idx="${idx}">×</button>
       </div>
-      <div class="log-meta">${entry.date} • ${entry.temp}°C • Eff. hydratatie ${entry.effectiveHydration}%</div>
-      <p style="margin: 0 0 8px 0; font-size: 0.9rem;">${entry.flourSummary}</p>
-      <textarea rows="2" class="log-note" data-idx="${idx}" placeholder="Notitie (bijv. ovenrijs, kruim, baktijd)...">${entry.note || ''}</textarea>
+      <div class="log-meta">${entry.date} | ${entry.temp}°C · ${entry.humidity ?? 45}% RV | EFF. HYDRATATIE ${entry.effectiveHydration}%</div>
+      <p style="margin: 0 0 10px 0; font-size: 0.86rem;">${entry.flourSummary}</p>
+      <textarea rows="2" class="log-note" data-idx="${idx}" placeholder="Notities over ovenrijs, kruim en korst...">${entry.note || ''}</textarea>
     `;
     logList.appendChild(card);
   });
 }
 
-// Event Listeners
-document.querySelectorAll('.nav-btn').forEach((btn) => {
+document.querySelectorAll('.nav-link').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach((b) => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(btn.dataset.tab).classList.add('active');
@@ -211,6 +227,8 @@ weightInput.addEventListener('input', () => { state.targetWeight = Number(weight
 hydrationInput.addEventListener('input', () => { state.hydration = Number(hydrationInput.value); renderDoughUI(); });
 starterInput.addEventListener('input', () => { state.starter = Number(starterInput.value); renderDoughUI(); });
 saltInput.addEventListener('input', () => { state.salt = Number(saltInput.value); renderDoughUI(); });
+tempInputDough.addEventListener('input', () => { state.temp = Number(tempInputDough.value); renderDoughUI(); });
+humidityInput.addEventListener('input', () => { state.humidity = Number(humidityInput.value); renderDoughUI(); });
 
 flourList.addEventListener('input', (e) => {
   const idx = Number(e.target.dataset.idx);
@@ -253,7 +271,7 @@ document.getElementById('savePresetBtn').addEventListener('click', () => {
   const custom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_PRESETS) || '[]');
   custom.push({
     id: 'custom-' + Date.now(),
-    name,
+    name: name.toUpperCase(),
     loaves: state.loaves,
     targetWeight: state.targetWeight,
     hydration: state.hydration,
@@ -269,8 +287,9 @@ document.getElementById('goToScheduleBtn').addEventListener('click', () => {
   document.querySelector('[data-tab="tab-schedule"]').click();
 });
 
-[anchorMode, anchorTime, tempInput, coldProofHours].forEach((el) => {
+[starterStateSelect, anchorMode, anchorTime, tempInput, coldProofHours].forEach((el) => {
   el.addEventListener('input', renderSchedule);
+  el.addEventListener('change', renderSchedule);
 });
 
 timelineList.addEventListener('click', (e) => {
@@ -304,6 +323,7 @@ document.getElementById('logThisBakeBtn').addEventListener('click', () => {
     date: new Date().toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' }),
     title: `${state.loaves}x ${state.targetWeight}g Zuurdesem`,
     temp: state.temp,
+    humidity: state.humidity,
     effectiveHydration: calc.effectiveHydration,
     flourSummary: calc.flours.map((f) => `${f.pct}% ${f.name} (${f.grams}g)`).join(', '),
     note: ''
@@ -339,7 +359,6 @@ document.getElementById('exportLogBtn').addEventListener('click', () => {
   a.click();
 });
 
-// Init default anchor time to tomorrow 10:00
 function setDefaultAnchorTime() {
   const d = new Date();
   d.setDate(d.getDate() + 1);
@@ -349,8 +368,8 @@ function setDefaultAnchorTime() {
 }
 
 loadSavedState();
-tempInput.value = state.temp;
 coldProofHours.value = state.coldProofHours;
+starterStateSelect.value = state.starterState || 'fridge';
 setDefaultAnchorTime();
 initPresets();
 renderDoughUI();

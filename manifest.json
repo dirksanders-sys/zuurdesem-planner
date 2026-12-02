@@ -1,13 +1,13 @@
 {
   "name": "Zuurdesem Bakplanner",
   "short_name": "DesemPlanner",
-  "description": "Zuurdesem bakplanner, hydratatie-calculator en baklogboek",
+  "description": "Moderne zuurdesem bakplanner, hydratatie-calculator en baklogboek",
   "start_url": "/zuurdesem-planner/",
   "scope": "/zuurdesem-planner/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#2C241E",
-  "theme_color": "#2C241E",
+  "background_color": "#A3E4D7",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

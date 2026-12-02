@@ -16,9 +16,7 @@ function playBeep() {
       osc.start(ctx.currentTime + offset);
       osc.stop(ctx.currentTime + offset + 0.21);
     });
-  } catch (e) {
-    // Ignore audio context errors on restricted browsers
-  }
+  } catch (e) {}
 }
 
 export async function startCountdown(label, minutes, onTick, onComplete) {

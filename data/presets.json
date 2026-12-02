@@ -1,7 +1,7 @@
 [
   {
     "id": "dutch-oven-22",
-    "name": "Dutch Oven 22cm (T65 / Spelt / Rogge)",
+    "name": "DUTCH OVEN 22CM | T65 · SPELT · ROGGE",
     "loaves": 1,
     "targetWeight": 850,
     "hydration": 74,
@@ -25,7 +25,7 @@
   },
   {
     "id": "country-loaf",
-    "name": "Klassiek Landbrood (80% T65 / 20% Volkoren)",
+    "name": "KLASSIEK LANDBROOD | 80% T65 · 20% VOLKOREN",
     "loaves": 1,
     "targetWeight": 900,
     "hydration": 75,
@@ -45,7 +45,7 @@
   },
   {
     "id": "pizza-desem",
-    "name": "Napoletaanse Desempizza (4 bollen)",
+    "name": "NAPOLETAANSE DESEMPIZZA | 4 BOLLEN",
     "loaves": 4,
     "targetWeight": 260,
     "hydration": 66,
